@@ -1,13 +1,33 @@
-# Build artifacts
-*.exe
-*.pdb
-*.obj
+# .NET build & publish outputs
 bin/
 obj/
+dist/
+*.exe
+*.dll
+*.pdb
+*.obj
+*.msi
+*.wixpdb
+*.wixobj
 
-# Local user config & caches
+# Bundled web UI output (generated during build/publish)
+src/XboxControllerStudio.App/wwwroot/
+
+# Frontend dependencies & build output
+src/ui/node_modules/
+src/ui/dist/
+src/ui/coverage/
+
+# Test results & coverage artifacts
+TestResults/
+*.trx
+coverage/
+
+# IDE & local config
+.vs/
+.vscode/
+*.user
+*.suo
 config.json
 __pycache__/
 *.pyc
-.vs/
-*.user

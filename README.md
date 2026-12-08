@@ -1,31 +1,29 @@
-# Xbox Controller Studio — Control Windows 11, Google Maps & Google Earth Street View
+# Xbox Controller Studio
 
-A lightweight, **single-file standalone Windows `.exe`** that turns any Xbox 360 / Xbox One / Xbox Series controller into a plug-and-play mouse, keyboard, and **Google Maps + Google Earth (Map & Street View)** navigator—complete with an interactive visual tester and live button remapper.
-
-No Python, no runtime installers, no unsigned kernel drivers, and no separate scripts required.
+A Windows desktop application that turns any Xbox 360, Xbox One, or Xbox Series controller into a full system-wide mouse, keyboard, and **Google Maps + Google Earth (Map & Street View)** controller—featuring an interactive 3D PBR controller centerpiece, customizable profiles, and native XInput/`SendInput` control.
 
 ---
 
 ## Features
 
-- **All-in-One Standalone `.exe`** — Single portable executable (~25 KB) built on Windows' native XInput & SendInput APIs.
-- **Interactive Controller UI** — Live visual controller diagram that lights up buttons, triggers, and thumbsticks in real time so you can learn and test inputs effortlessly.
-- **Live Button & Stick Remapping** — Click any button, trigger, or D-Pad direction (or press it on your controller) to assign mouse clicks, `Ctrl + Drag`, `Middle-Click Drag`, scroll wheel, arrow keys, or capture any custom keyboard key.
-- **Built for Google Maps & Google Earth** — Pre-configured for smooth 2D map panning, 3D tilt/orbit, zooming, and 360° Street View walking & looking.
-- **System Tray & Auto-Start** — Minimizes cleanly to the Windows System Tray with a one-click **Start with Windows** toggle and **Pause / Resume** (`Start` button) for when you launch PC games.
+- **Interactive 3D PBR Controller** — Real-time Three.js / React Three Fiber 3D controller with PBR materials, studio lighting, multi-angle orbit camera, clickable raycasted components, and 60Hz physical animation of thumbsticks, triggers, bumpers, D-pad, and face buttons.
+- **Native System-Wide Windows Control** — Built directly on Windows `XInput` (100Hz polling) and `SendInput` APIs with simulated-input tagging (`dwExtraInfo`), graceful disconnect/reconnect input release, radial dead-zones, and acceleration curves.
+- **Deep Input Customization** — Click any 3D control or enable **Auto-select pressed input**, assign mouse actions, drag modes (`Ctrl + Drag`, `Middle-Click Drag`), scroll wheel, keyboard keys, **Capture Key** chords, multi-key Windows shortcuts, **Short / Long / Double Press**, and **Custom Button Combinations**.
+- **Built for Google Maps & Google Earth** — Ships with **Google Maps & Street View** as the default profile, alongside **Windows Desktop & Browser** and **Media & Presentation** presets.
+- **Profiles & Auto-Switching** — Create, rename, duplicate, delete, import, and export JSON profiles with optional active-window auto-switching and atomic persistence in `%AppData%\XboxControllerStudio\`.
+- **Lightweight Tray Mode & Auto-Start** — Minimizes to the Windows System Tray (releasing heavy UI rendering when hidden while keeping controller polling active) and supports one-click **Start with Windows**.
 
 ---
 
-## Quick Start
+## Installation (Windows 10 / 11 x64)
 
-1. Download **`XboxControllerStudio.exe`** from the [**Releases**](../../releases) page.
-2. Plug in your Xbox controller (USB or wireless).
-3. Double-click **`XboxControllerStudio.exe`**.
-4. *(Optional)* Check **Start with Windows** in the top bar for permanent plug-and-play at every login.
+1. Download **`XboxControllerStudio-2.0.0-x64.msi`** (recommended) or the portable **`XboxControllerStudio-2.0.0-win-x64.zip`** from the [**Releases**](../../releases) page.
+2. Run the MSI installer—no separate `.NET` or `Node.js` installation is required (the self-contained app targets Windows 10/11 x64 and uses the built-in Microsoft Edge WebView2 Runtime).
+3. Plug in or connect your Xbox controller and launch **Xbox Controller Studio** from the Start Menu or Desktop shortcut.
 
 ---
 
-## Default Controls (Google Maps & Google Earth)
+## Default Controls (Google Maps & Street View)
 
 | Xbox Input | Map View | Street View |
 | :--- | :--- | :--- |
@@ -33,18 +31,23 @@ No Python, no runtime installers, no unsigned kernel drivers, and no separate sc
 | **Right Stick** | Move mouse cursor | Move mouse cursor |
 | **A** or **RB** *(hold + Right Stick)* | Drag-pan map / click pins | Look around 360° smoothly |
 | **LB** *(hold + Right Stick)* | **3D Rotate & Tilt** in Google Maps (`Ctrl + Drag`) | — |
-| **Right Stick Press** *(hold + move)* | **3D Orbit & Tilt** in Google Earth (`Middle-Click Drag`) | — |
+| **RS (Right Stick Press)** *(hold + move)* | **3D Orbit & Tilt** in Google Earth (`Middle-Click Drag`) | — |
 | **RT** / **LT** | Zoom In / Zoom Out (`Mouse Wheel`) | Zoom In / Zoom Out |
 | **X** | Right Click | Right Click |
 | **B** | `Esc` (Close side panels) | `Esc` (Exit Street View) |
 | **Y** | `F11` (Toggle Fullscreen) | `F11` (Toggle Fullscreen) |
-| **Start** | Pause / Resume controller | Pause / Resume controller |
+| **Start** | Pause / Resume controller mapping | Pause / Resume controller mapping |
 
 ---
 
 ## Build from Source
 
-Requires Windows 10/11 (uses the built-in .NET Framework 4.x C# compiler `csc.exe`—no Visual Studio install needed):
+### Prerequisites
+- Windows 10/11 (x64)
+- [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)
+- [Node.js 20+](https://nodejs.org/)
+
+### Single-Command Build (UI + Tests + Publish + MSI Installer)
 
 ```cmd
 git clone https://github.com/forarcbrowser1/xbox-controller-studio.git
@@ -52,10 +55,29 @@ cd xbox-controller-studio
 build.bat
 ```
 
-Or compile directly:
+Or run via PowerShell:
 
-```cmd
-C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe /nologo /target:winexe /optimize+ /out:XboxControllerStudio.exe /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.Web.Extensions.dll src\XboxControllerStudio.cs
+```powershell
+powershell -ExecutionPolicy Bypass -File .\build.ps1
+```
+
+Outputs are written to `dist/`:
+- `dist\publish\XboxControllerStudio.exe`
+- `dist\XboxControllerStudio-2.0.0-x64.msi`
+- `dist\XboxControllerStudio-2.0.0-win-x64.zip`
+
+### Verification Scripts
+
+```powershell
+# Run automated .NET and frontend tests
+dotnet test XboxControllerStudio.sln -c Release
+npm --prefix src/ui test
+
+# Smoke-test silent MSI install, launch, metadata, and clean uninstall
+powershell -ExecutionPolicy Bypass -File .\scripts\verify-installer.ps1
+
+# Verify repository and build outputs contain no personal paths or secrets
+powershell -ExecutionPolicy Bypass -File .\scripts\verify-privacy.ps1
 ```
 
 ---

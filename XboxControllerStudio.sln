@@ -1,0 +1,57 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{1F936327-D8A2-4650-BF99-36ED494E6CF9}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "XboxControllerStudio.Core", "src\XboxControllerStudio.Core\XboxControllerStudio.Core.csproj", "{473C3774-5DF3-4FEE-88A6-71CC677B3B78}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{CD187EC2-C19A-40B4-A897-BBD33680F77D}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "XboxControllerStudio.Core.Tests", "tests\XboxControllerStudio.Core.Tests\XboxControllerStudio.Core.Tests.csproj", "{C1086D20-E2A7-4E3B-86E8-B234A6B49115}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "XboxControllerStudio.App", "src\XboxControllerStudio.App\XboxControllerStudio.App.csproj", "{DBA44ED3-F186-4364-A852-68DA5FE29A49}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "XboxControllerStudio.App.Tests", "tests\XboxControllerStudio.App.Tests\XboxControllerStudio.App.Tests.csproj", "{2D8443BB-5CA9-4E70-9E7B-F6658F134945}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "XboxControllerStudio.Acceptance.Tests", "tests\XboxControllerStudio.Acceptance.Tests\XboxControllerStudio.Acceptance.Tests.csproj", "{8DAA64BE-ABC3-4667-BBF7-B1730A4A3325}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{473C3774-5DF3-4FEE-88A6-71CC677B3B78}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{473C3774-5DF3-4FEE-88A6-71CC677B3B78}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{473C3774-5DF3-4FEE-88A6-71CC677B3B78}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{473C3774-5DF3-4FEE-88A6-71CC677B3B78}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C1086D20-E2A7-4E3B-86E8-B234A6B49115}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C1086D20-E2A7-4E3B-86E8-B234A6B49115}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C1086D20-E2A7-4E3B-86E8-B234A6B49115}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C1086D20-E2A7-4E3B-86E8-B234A6B49115}.Release|Any CPU.Build.0 = Release|Any CPU
+		{DBA44ED3-F186-4364-A852-68DA5FE29A49}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{DBA44ED3-F186-4364-A852-68DA5FE29A49}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{DBA44ED3-F186-4364-A852-68DA5FE29A49}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{DBA44ED3-F186-4364-A852-68DA5FE29A49}.Release|Any CPU.Build.0 = Release|Any CPU
+		{2D8443BB-5CA9-4E70-9E7B-F6658F134945}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{2D8443BB-5CA9-4E70-9E7B-F6658F134945}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{2D8443BB-5CA9-4E70-9E7B-F6658F134945}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{2D8443BB-5CA9-4E70-9E7B-F6658F134945}.Release|Any CPU.Build.0 = Release|Any CPU
+		{8DAA64BE-ABC3-4667-BBF7-B1730A4A3325}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{8DAA64BE-ABC3-4667-BBF7-B1730A4A3325}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{8DAA64BE-ABC3-4667-BBF7-B1730A4A3325}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{8DAA64BE-ABC3-4667-BBF7-B1730A4A3325}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{473C3774-5DF3-4FEE-88A6-71CC677B3B78} = {1F936327-D8A2-4650-BF99-36ED494E6CF9}
+		{C1086D20-E2A7-4E3B-86E8-B234A6B49115} = {CD187EC2-C19A-40B4-A897-BBD33680F77D}
+		{DBA44ED3-F186-4364-A852-68DA5FE29A49} = {1F936327-D8A2-4650-BF99-36ED494E6CF9}
+		{2D8443BB-5CA9-4E70-9E7B-F6658F134945} = {CD187EC2-C19A-40B4-A897-BBD33680F77D}
+		{8DAA64BE-ABC3-4667-BBF7-B1730A4A3325} = {CD187EC2-C19A-40B4-A897-BBD33680F77D}
+	EndGlobalSection
+EndGlobal

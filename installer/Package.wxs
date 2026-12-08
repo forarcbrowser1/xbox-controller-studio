@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:util="http://wixtoolset.org/schemas/v4/wxs/util">
+
+  <?ifndef Version?>
+    <?define Version = "2.0.0" ?>
+  <?endif?>
+
+  <?ifndef PublishDir?>
+    <?define PublishDir = "..\dist\publish" ?>
+  <?endif?>
+
+  <?ifndef IconPath?>
+    <?define IconPath = "..\src\XboxControllerStudio.App\Resources\app.ico" ?>
+  <?endif?>
+
+  <Package Name="Xbox Controller Studio"
+           Manufacturer="Xbox Controller Studio"
+           Version="$(var.Version)"
+           UpgradeCode="8D4E4F2A-7B3C-4E19-9A5D-2C6F8E1B3A74"
+           Scope="perUser"
+           Compressed="yes">
+
+    <SummaryInformation Description="Xbox Controller Studio Windows Installer"
+                        Manufacturer="Xbox Controller Studio" />
+
+    <MajorUpgrade DowngradeErrorMessage="A newer version of [ProductName] is already installed." />
+
+    <MediaTemplate EmbedCab="yes" />
+
+    <Icon Id="AppIcon.ico" SourceFile="$(var.IconPath)" />
+    <Property Id="ARPPRODUCTICON" Value="AppIcon.ico" />
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/forarcbrowser1/xbox-controller-studio" />
+    <Property Id="ARPNOMODIFY" Value="yes" />
+
+    <!-- Cleanly close any running XboxControllerStudio.exe during install, upgrade, or uninstall -->
+    <util:CloseApplication Id="CloseXboxStudio"
+                           Target="XboxControllerStudio.exe"
+                           CloseMessage="yes"
+                           TerminateProcess="1"
+                           Timeout="5"
+                           RebootPrompt="no" />
+
+    <StandardDirectory Id="LocalAppDataFolder">
+      <Directory Id="UserProgramsFolder" Name="Programs">
+        <Directory Id="INSTALLFOLDER" Name="XboxControllerStudio" />
+      </Directory>
+    </StandardDirectory>
+
+    <StandardDirectory Id="ProgramMenuFolder" />
+    <StandardDirectory Id="DesktopFolder" />
+
+    <ComponentGroup Id="AppFiles" Directory="INSTALLFOLDER">
+      <Files Include="$(var.PublishDir)\**\*">
+        <Exclude Files="$(var.PublishDir)\*.pdb" />
+      </Files>
+    </ComponentGroup>
+
+    <ComponentGroup Id="ShortcutsAndCleanup">
+      <Component Id="StartMenuShortcutComponent" Directory="ProgramMenuFolder" Guid="A7F3C9B2-14D8-46E0-8B21-9F4C6E3A10D5">
+        <Shortcut Id="StartMenuShortcut"
+                  Name="Xbox Controller Studio"
+                  Description="Control Windows 11, Google Maps, and Street View with an Xbox controller"
+                  Target="[INSTALLFOLDER]XboxControllerStudio.exe"
+                  WorkingDirectory="INSTALLFOLDER"
+                  Icon="AppIcon.ico" />
+        <RegistryValue Root="HKCU"
+                       Key="Software\XboxControllerStudio\Installer"
+                       Name="StartMenuShortcut"
+                       Type="integer"
+                       Value="1"
+                       KeyPath="yes" />
+      </Component>
+
+      <Component Id="DesktopShortcutComponent" Directory="DesktopFolder" Guid="B8E4D0C3-25E9-47F1-9C32-0A5D7F4B21E6">
+        <Shortcut Id="DesktopShortcut"
+                  Name="Xbox Controller Studio"
+                  Description="Control Windows 11, Google Maps, and Street View with an Xbox controller"
+                  Target="[INSTALLFOLDER]XboxControllerStudio.exe"
+                  WorkingDirectory="INSTALLFOLDER"
+                  Icon="AppIcon.ico" />
+        <RegistryValue Root="HKCU"
+                       Key="Software\XboxControllerStudio\Installer"
+                       Name="DesktopShortcut"
+                       Type="integer"
+                       Value="1"
+                       KeyPath="yes" />
+      </Component>
+
+      <!-- Component tracking installation of shortcuts -->
+    </ComponentGroup>
+
+    <!-- Remove ONLY the XboxControllerStudio auto-start value on uninstall (never touch parent Run key or preserve across upgrades) -->
+    <SetProperty Id="CleanupAutoStart"
+                 Value="&quot;[System64Folder]reg.exe&quot; delete &quot;HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Run&quot; /v XboxControllerStudio /f"
+                 Before="CleanupAutoStart"
+                 Sequence="execute"
+                 Condition="REMOVE=&quot;ALL&quot; AND NOT UPGRADINGPRODUCTCODE" />
+
+    <CustomAction Id="CleanupAutoStart"
+                  BinaryRef="Wix4UtilCA_X64"
+                  DllEntry="WixQuietExec64"
+                  Execute="deferred"
+                  Return="ignore"
+                  Impersonate="yes" />
+
+    <InstallExecuteSequence>
+      <Custom Action="override Wix4CloseApplications_X64" Before="RemoveFiles" Condition="VersionNT &gt; 400" />
+      <Custom Action="CleanupAutoStart" Before="InstallFinalize" Condition="REMOVE=&quot;ALL&quot; AND NOT UPGRADINGPRODUCTCODE" />
+    </InstallExecuteSequence>
+
+    <Feature Id="MainFeature" Title="Xbox Controller Studio" Level="1">
+      <ComponentGroupRef Id="AppFiles" />
+      <ComponentGroupRef Id="ShortcutsAndCleanup" />
+    </Feature>
+  </Package>
+</Wix>
