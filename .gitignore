@@ -1,0 +1,13 @@
+# Build artifacts
+*.exe
+*.pdb
+*.obj
+bin/
+obj/
+
+# Local user config & caches
+config.json
+__pycache__/
+*.pyc
+.vs/
+*.user
