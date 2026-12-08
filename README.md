@@ -3,6 +3,7 @@
 A Windows desktop application that turns any Xbox 360, Xbox One, or Xbox Series controller into a full system-wide mouse, keyboard, and **Google Maps + Google Earth (Map & Street View)** controller—featuring an interactive 3D PBR controller centerpiece, customizable profiles, and native XInput/`SendInput` control.
 
 ---
+<img width="1379" height="853" alt="image" src="https://github.com/user-attachments/assets/e5f7ea0e-5e34-430d-ab0a-cbf9babfdbf1" />
 
 ## Features
 
