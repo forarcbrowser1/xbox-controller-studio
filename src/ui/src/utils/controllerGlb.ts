@@ -6,6 +6,10 @@ export type GlbPartName =
   | 'B'
   | 'X'
   | 'Y'
+  | 'LB'
+  | 'RB'
+  | 'LT'
+  | 'RT'
   | 'LS'
   | 'RS'
   | 'DPAD'
@@ -319,18 +323,25 @@ export function splitGeometryIntoIslands(
   const triCount = indexArr ? Math.floor(indexArr.length / 3) : Math.floor(vertCount / 3);
   if (triCount === 0) return [];
 
-  const keyToGroup = new Map<string, number>();
   const vertGroup = new Int32Array(vertCount);
   let nextGroupId = 0;
 
-  for (let i = 0; i < vertCount; i++) {
-    const key = quantKey(posAttr.getX(i), posAttr.getY(i), posAttr.getZ(i), quantScale);
-    let gid = keyToGroup.get(key);
-    if (gid === undefined) {
-      gid = nextGroupId++;
-      keyToGroup.set(key, gid);
+  if (quantScale <= 0) {
+    nextGroupId = vertCount;
+    for (let i = 0; i < vertCount; i++) {
+      vertGroup[i] = i;
     }
-    vertGroup[i] = gid;
+  } else {
+    const keyToGroup = new Map<string, number>();
+    for (let i = 0; i < vertCount; i++) {
+      const key = quantKey(posAttr.getX(i), posAttr.getY(i), posAttr.getZ(i), quantScale);
+      let gid = keyToGroup.get(key);
+      if (gid === undefined) {
+        gid = nextGroupId++;
+        keyToGroup.set(key, gid);
+      }
+      vertGroup[i] = gid;
+    }
   }
 
   const parent = new Int32Array(nextGroupId);
@@ -474,53 +485,6 @@ function recenterGeometry(geometry: THREE.BufferGeometry, pivot: THREE.Vector3):
   geometry.translate(-pivot.x, -pivot.y, -pivot.z);
   geometry.computeBoundingBox();
   geometry.computeBoundingSphere();
-}
-
-function extractShoulderPatch(
-  shellGeo: THREE.BufferGeometry,
-  id: ShoulderId,
-  predicate: (cx: number, cy: number, cz: number) => boolean
-): ShoulderPatch | null {
-  const posAttr = shellGeo.getAttribute('position');
-  if (!posAttr) return null;
-  const normAttr = shellGeo.getAttribute('normal');
-  const uvAttr = shellGeo.getAttribute('uv');
-  const indexAttr = shellGeo.getIndex();
-  const indexArr = indexAttr ? indexAttr.array : null;
-  const triCount = indexArr ? Math.floor(indexArr.length / 3) : Math.floor(posAttr.count / 3);
-
-  const matchingTris: number[] = [];
-  for (let t = 0; t < triCount; t++) {
-    const i0 = indexArr ? indexArr[t * 3] : t * 3;
-    const i1 = indexArr ? indexArr[t * 3 + 1] : t * 3 + 1;
-    const i2 = indexArr ? indexArr[t * 3 + 2] : t * 3 + 2;
-    const cx = (posAttr.getX(i0) + posAttr.getX(i1) + posAttr.getX(i2)) / 3;
-    const cy = (posAttr.getY(i0) + posAttr.getY(i1) + posAttr.getY(i2)) / 3;
-    const cz = (posAttr.getZ(i0) + posAttr.getZ(i1) + posAttr.getZ(i2)) / 3;
-    if (predicate(cx, cy, cz)) {
-      matchingTris.push(t);
-    }
-  }
-
-  if (matchingTris.length === 0) return null;
-
-  const built = buildCompactGeometry(posAttr, normAttr, uvAttr, indexArr, matchingTris);
-  const center = new THREE.Vector3().addVectors(built.min, built.max).multiplyScalar(0.5);
-  const size = new THREE.Vector3().subVectors(built.max, built.min);
-  const pivot =
-    id === 'LT' || id === 'RT'
-      ? new THREE.Vector3(center.x, built.max.y - 0.04, built.max.z - 0.04)
-      : center.clone();
-
-  recenterGeometry(built.geometry, pivot);
-
-  return {
-    id,
-    geometry: built.geometry,
-    pivot,
-    center,
-    size,
-  };
 }
 
 function buildSubMesh(
@@ -750,7 +714,69 @@ export function extractControllerPartsFromScene(scene: THREE.Object3D): Extracte
   );
   guideCandidates.forEach((isl) => assigned.add(isl));
 
-  const shellCandidates = islands.filter((isl) => !assigned.has(isl));
+  const preShellCandidates = islands.filter((isl) => !assigned.has(isl));
+  const rawShellGeo = mergeCompactGeometries(preShellCandidates.map((isl) => isl.geometry));
+  const rawShellIslands = splitGeometryIntoIslands(rawShellGeo, 0);
+  rawShellGeo.dispose();
+
+  const shellAssigned = new Set<GeometryIsland>();
+
+  const lbCandidates = rawShellIslands.filter(
+    (isl) =>
+      isl.triCount >= 400 &&
+      isl.triCount <= 1500 &&
+      isl.center.x >= -1.45 &&
+      isl.center.x <= -0.50 &&
+      isl.center.y >= 0.90 &&
+      isl.center.y <= 1.38 &&
+      isl.center.z >= 0.02 &&
+      isl.center.z <= 0.52
+  );
+  lbCandidates.forEach((isl) => shellAssigned.add(isl));
+
+  const rbCandidates = rawShellIslands.filter(
+    (isl) =>
+      !shellAssigned.has(isl) &&
+      isl.triCount >= 400 &&
+      isl.triCount <= 1500 &&
+      isl.center.x >= 0.50 &&
+      isl.center.x <= 1.45 &&
+      isl.center.y >= 0.90 &&
+      isl.center.y <= 1.38 &&
+      isl.center.z >= 0.02 &&
+      isl.center.z <= 0.52
+  );
+  rbCandidates.forEach((isl) => shellAssigned.add(isl));
+
+  const ltCandidates = rawShellIslands.filter(
+    (isl) =>
+      !shellAssigned.has(isl) &&
+      isl.triCount >= 350 &&
+      isl.triCount <= 1200 &&
+      isl.center.x >= -1.45 &&
+      isl.center.x <= -0.60 &&
+      isl.center.y >= 0.85 &&
+      isl.center.y <= 1.38 &&
+      isl.center.z >= -0.58 &&
+      isl.center.z < 0.02
+  );
+  ltCandidates.forEach((isl) => shellAssigned.add(isl));
+
+  const rtCandidates = rawShellIslands.filter(
+    (isl) =>
+      !shellAssigned.has(isl) &&
+      isl.triCount >= 350 &&
+      isl.triCount <= 1200 &&
+      isl.center.x >= 0.60 &&
+      isl.center.x <= 1.45 &&
+      isl.center.y >= 0.85 &&
+      isl.center.y <= 1.38 &&
+      isl.center.z >= -0.58 &&
+      isl.center.z < 0.02
+  );
+  rtCandidates.forEach((isl) => shellAssigned.add(isl));
+
+  const shellCandidates = rawShellIslands.filter((isl) => !shellAssigned.has(isl));
 
   const lsPivot =
     lsCandidates.length > 0
@@ -777,6 +803,28 @@ export function extractControllerPartsFromScene(scene: THREE.Object3D): Extracte
         )
       : undefined;
 
+  const ltPivot =
+    ltCandidates.length > 0
+      ? new THREE.Vector3(
+          ltCandidates[0].center.x,
+          Math.max(...ltCandidates.map((i) => i.max.y)) - 0.04,
+          Math.max(...ltCandidates.map((i) => i.max.z)) - 0.04
+        )
+      : undefined;
+  const rtPivot =
+    rtCandidates.length > 0
+      ? new THREE.Vector3(
+          rtCandidates[0].center.x,
+          Math.max(...rtCandidates.map((i) => i.max.y)) - 0.04,
+          Math.max(...rtCandidates.map((i) => i.max.z)) - 0.04
+        )
+      : undefined;
+
+  const lbPart = buildSubMesh('LB', lbCandidates);
+  const rbPart = buildSubMesh('RB', rbCandidates);
+  const ltPart = buildSubMesh('LT', ltCandidates, ltPivot);
+  const rtPart = buildSubMesh('RT', rtCandidates, rtPivot);
+
   const shellPart = buildSubMesh('SHELL', shellCandidates, new THREE.Vector3(0, 0, 0));
 
   const parts: Record<GlbPartName, ExtractedSubMesh | null> = {
@@ -784,6 +832,10 @@ export function extractControllerPartsFromScene(scene: THREE.Object3D): Extracte
     B: buildSubMesh('B', bIsl),
     X: buildSubMesh('X', xIsl),
     Y: buildSubMesh('Y', yIsl),
+    LB: lbPart,
+    RB: rbPart,
+    LT: ltPart,
+    RT: rtPart,
     LS: buildSubMesh('LS', lsCandidates, lsPivot),
     RS: buildSubMesh('RS', rsCandidates, rsPivot),
     DPAD: buildSubMesh('DPAD', dpadCandidates, dpadPivot),
@@ -796,40 +848,33 @@ export function extractControllerPartsFromScene(scene: THREE.Object3D): Extracte
   for (const isl of islands) {
     isl.geometry.dispose();
   }
+  for (const isl of rawShellIslands) {
+    isl.geometry.dispose();
+  }
 
-  const shoulders: Record<ShoulderId, ShoulderPatch | null> = shellPart
-    ? {
-        LB: extractShoulderPatch(
-          shellPart.geometry,
-          'LB',
-          (x, y, z) => x >= -1.42 && x <= -0.56 && y >= 1.0 && y <= 1.35 && z >= 0.02 && z <= 0.46
-        ),
-        RB: extractShoulderPatch(
-          shellPart.geometry,
-          'RB',
-          (x, y, z) => x >= 0.56 && x <= 1.42 && y >= 1.0 && y <= 1.35 && z >= 0.02 && z <= 0.46
-        ),
-        LT: extractShoulderPatch(
-          shellPart.geometry,
-          'LT',
-          (x, y, z) => x >= -1.45 && x <= -0.66 && y >= 0.92 && y <= 1.35 && z >= -0.58 && z < 0.02
-        ),
-        RT: extractShoulderPatch(
-          shellPart.geometry,
-          'RT',
-          (x, y, z) => x >= 0.66 && x <= 1.45 && y >= 0.92 && y <= 1.35 && z >= -0.58 && z < 0.02
-        ),
-      }
-    : { LB: null, RB: null, LT: null, RT: null };
+  const toShoulderPatch = (id: ShoulderId, sub: ExtractedSubMesh | null): ShoulderPatch | null =>
+    sub
+      ? {
+          id,
+          geometry: sub.geometry,
+          pivot: sub.pivot,
+          center: sub.center,
+          size: sub.size,
+        }
+      : null;
+
+  const shoulders: Record<ShoulderId, ShoulderPatch | null> = {
+    LB: toShoulderPatch('LB', lbPart),
+    RB: toShoulderPatch('RB', rbPart),
+    LT: toShoulderPatch('LT', ltPart),
+    RT: toShoulderPatch('RT', rtPart),
+  };
 
   const textureList = Array.from(textures);
 
   const dispose = () => {
     (Object.values(parts) as Array<ExtractedSubMesh | null>).forEach((p) => {
       p?.geometry.dispose();
-    });
-    (Object.values(shoulders) as Array<ShoulderPatch | null>).forEach((s) => {
-      s?.geometry.dispose();
     });
     baseMaterial.dispose();
     textureList.forEach((t) => t.dispose());

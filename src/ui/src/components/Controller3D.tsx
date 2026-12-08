@@ -66,7 +66,20 @@ interface ControllerSceneProps {
   onLoadFailed: () => void;
 }
 
-type InteractivePartKey = 'A' | 'B' | 'X' | 'Y' | 'BACK' | 'START' | 'LS' | 'RS' | 'DPAD';
+type InteractivePartKey =
+  | 'A'
+  | 'B'
+  | 'X'
+  | 'Y'
+  | 'LB'
+  | 'RB'
+  | 'LT'
+  | 'RT'
+  | 'BACK'
+  | 'START'
+  | 'LS'
+  | 'RS'
+  | 'DPAD';
 
 const ControllerMeshGroup: React.FC<ControllerSceneProps> = ({
   selectedControl,
@@ -235,6 +248,10 @@ const ControllerMeshGroup: React.FC<ControllerSceneProps> = ({
       B: makeClone(),
       X: makeClone(),
       Y: makeClone(),
+      LB: makeClone(),
+      RB: makeClone(),
+      LT: makeClone(),
+      RT: makeClone(),
       BACK: makeClone(),
       START: makeClone(),
       LS: makeClone(),
@@ -482,12 +499,15 @@ const ControllerMeshGroup: React.FC<ControllerSceneProps> = ({
 
       // Subtle green emissive tint on active/selected/hovered GLB sub-meshes
       if (partMaterials) {
-        const updatePartMat = (key: InteractivePartKey, ids: ControlId[]) => {
+        const updatePartMat = (key: InteractivePartKey, ids: ControlId[], analogRatio = 0) => {
           const mat = partMaterials.byPart[key];
-          const isActive = ids.some((id) => activeSet.has(id));
+          const isActive = ids.some((id) => activeSet.has(id)) || analogRatio > 0.12;
           const isSelected = ids.includes(selectedControl);
           const isHover = hovered !== null && ids.includes(hovered);
-          const targetEmissive = isActive ? 0.48 : isSelected ? 0.24 : isHover ? 0.14 : 0;
+          const targetEmissive = Math.max(
+            isActive ? 0.52 : isSelected ? 0.24 : isHover ? 0.14 : 0,
+            analogRatio * 0.55
+          );
           mat.emissiveIntensity = THREE.MathUtils.lerp(
             mat.emissiveIntensity,
             targetEmissive,
@@ -504,6 +524,10 @@ const ControllerMeshGroup: React.FC<ControllerSceneProps> = ({
         updatePartMat('B', ['B']);
         updatePartMat('X', ['X']);
         updatePartMat('Y', ['Y']);
+        updatePartMat('LB', ['LB']);
+        updatePartMat('RB', ['RB']);
+        updatePartMat('LT', ['LT'], frame.triggers.lt / 255);
+        updatePartMat('RT', ['RT'], frame.triggers.rt / 255);
         updatePartMat('BACK', ['BACK']);
         updatePartMat('START', ['START']);
         updatePartMat('LS', ['LS']);
@@ -659,24 +683,12 @@ const ControllerMeshGroup: React.FC<ControllerSceneProps> = ({
         onPointerOver={handlePointerOver(id)}
         onPointerOut={handlePointerOut}
       >
-        <mesh geometry={patch.geometry}>
-          <meshStandardMaterial
-            ref={(m) => {
-              if (m) shoulderMatRefs.current[id] = m;
-            }}
-            color="#22C55E"
-            emissive="#22C55E"
-            emissiveIntensity={0}
-            roughness={0.3}
-            metalness={0.1}
-            transparent
-            opacity={0}
-            depthWrite={false}
-            polygonOffset
-            polygonOffsetFactor={-2}
-            polygonOffsetUnits={-2}
-          />
-        </mesh>
+        <mesh
+          geometry={patch.geometry}
+          material={partMaterials.byPart[id]}
+          castShadow
+          receiveShadow
+        />
       </group>
     );
   };
