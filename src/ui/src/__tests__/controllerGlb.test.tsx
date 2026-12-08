@@ -175,15 +175,12 @@ describe('controllerGlb utilities & KHR_materials_pbrSpecularGlossiness plugin',
 });
 
 describe('XboxSphereIcon', () => {
-  it('renders an authentic vector Xbox green sphere logo with sweeping X curves', () => {
-    const { container } = render(<XboxSphereIcon size={30} className="brand-logo" />);
-    const svg = screen.getByTestId('xbox-sphere-logo');
-    expect(svg).toBeInTheDocument();
-    expect(svg).toHaveAttribute('width', '30');
-    expect(svg).toHaveAttribute('height', '30');
-    expect(container.innerHTML).toContain('#107C10');
-    expect(container.innerHTML).toContain('#22C55E');
-    expect(container.querySelector('clipPath')).not.toBeNull();
-    expect(container.querySelector('path')).not.toBeNull();
+  it('renders the bundled Xbox sphere logo image', () => {
+    render(<XboxSphereIcon size={30} className="brand-logo" />);
+    const img = screen.getByTestId('xbox-sphere-logo');
+    expect(img).toBeInTheDocument();
+    expect(img).toHaveAttribute('src', '/logo.png');
+    expect(img).toHaveAttribute('width', '30');
+    expect(img).toHaveAttribute('height', '30');
   });
 });

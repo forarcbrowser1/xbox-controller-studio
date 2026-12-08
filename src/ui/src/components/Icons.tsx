@@ -1,66 +1,28 @@
-import React, { useId } from 'react';
+import React from 'react';
 
 interface IconProps {
   className?: string;
   size?: number;
 }
 
-export const XboxSphereIcon: React.FC<IconProps> = ({ className, size = 28 }) => {
-  const uid = useId().replace(/:/g, '');
-  const sphereGradId = `xbox-sphere-${uid}`;
-  const xGradId = `xbox-x-${uid}`;
-  const clipId = `xbox-clip-${uid}`;
-
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 32 32"
-      fill="none"
-      className={className}
-      aria-hidden="true"
-      data-testid="xbox-sphere-logo"
-    >
-      <defs>
-        <radialGradient id={sphereGradId} cx="36%" cy="28%" r="72%" fx="34%" fy="26%">
-          <stop offset="0%" stopColor="#4ADE80" />
-          <stop offset="34%" stopColor="#22C55E" />
-          <stop offset="76%" stopColor="#107C10" />
-          <stop offset="100%" stopColor="#084408" />
-        </radialGradient>
-        <linearGradient id={xGradId} x1="6" y1="6" x2="26" y2="26" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#FFFFFF" />
-          <stop offset="60%" stopColor="#F1F5F9" />
-          <stop offset="100%" stopColor="#CBD5E1" />
-        </linearGradient>
-        <clipPath id={clipId}>
-          <circle cx="16" cy="16" r="14" />
-        </clipPath>
-      </defs>
-
-      <circle cx="16" cy="16" r="14" fill={`url(#${sphereGradId})`} />
-
-      <g clipPath={`url(#${clipId})`}>
-        {/* Subtle metallic top sheen */}
-        <ellipse cx="16" cy="7.2" rx="9.5" ry="4.4" fill="#FFFFFF" fillOpacity="0.12" />
-
-        {/* Classic sweeping Xbox X curves */}
-        <path
-          d="M7.3 5.2C10.4 6.5 13.7 9.6 16 12.6C18.3 9.6 21.6 6.5 24.7 5.2C25.9 5.9 26.8 6.8 27.6 7.8C24.2 8.7 20.6 11.4 17.8 14.8C21.3 18.2 24.1 22.4 25.1 26.7C23.8 27.9 22.2 28.8 20.4 29.4C19.6 24.9 17.9 20.8 16 18.1C14.1 20.8 12.4 24.9 11.6 29.4C9.8 28.8 8.2 27.9 6.9 26.7C7.9 22.4 10.7 18.2 14.2 14.8C11.4 11.4 7.8 8.7 4.4 7.8C5.2 6.8 6.1 5.9 7.3 5.2Z"
-          fill={`url(#${xGradId})`}
-        />
-      </g>
-
-      <circle
-        cx="16"
-        cy="16"
-        r="13.6"
-        stroke="rgba(255, 255, 255, 0.24)"
-        strokeWidth="0.8"
-      />
-    </svg>
-  );
-};
+export const XboxSphereIcon: React.FC<IconProps> = ({ className, size = 28 }) => (
+  <img
+    src="/logo.png"
+    alt="Xbox Controller Studio"
+    width={size}
+    height={size}
+    className={className}
+    data-testid="xbox-sphere-logo"
+    style={{
+      width: size,
+      height: size,
+      borderRadius: '50%',
+      objectFit: 'cover',
+      display: 'block',
+      flexShrink: 0,
+    }}
+  />
+);
 
 export const WindowsIcon: React.FC<IconProps> = ({ className, size = 14 }) => (
   <svg width={size} height={size} viewBox="0 0 16 16" fill="currentColor" className={className} aria-hidden="true">
