@@ -323,6 +323,16 @@ const ControllerMeshGroup: React.FC<ControllerSceneProps> = ({
     [onSelectControl, wakeRender]
   );
 
+  const handleControlPointerDown = useCallback(
+    (id: ControlId) => (e: ThreeEvent<PointerEvent>) => {
+      if (e.button !== 0) return;
+      e.stopPropagation();
+      onSelectControl(id);
+      wakeRender(IDLE_SETTLE_MS);
+    },
+    [onSelectControl, wakeRender]
+  );
+
   const handleDpadSurfaceClick = useCallback(
     (e: ThreeEvent<MouseEvent>) => {
       e.stopPropagation();
@@ -524,10 +534,6 @@ const ControllerMeshGroup: React.FC<ControllerSceneProps> = ({
         updatePartMat('B', ['B']);
         updatePartMat('X', ['X']);
         updatePartMat('Y', ['Y']);
-        updatePartMat('LB', ['LB']);
-        updatePartMat('RB', ['RB']);
-        updatePartMat('LT', ['LT'], frame.triggers.lt / 255);
-        updatePartMat('RT', ['RT'], frame.triggers.rt / 255);
         updatePartMat('BACK', ['BACK']);
         updatePartMat('START', ['START']);
         updatePartMat('LS', ['LS']);
@@ -629,6 +635,7 @@ const ControllerMeshGroup: React.FC<ControllerSceneProps> = ({
         ref={ref}
         position={[part.pivot.x, part.pivot.y, part.pivot.z]}
         onClick={handleControlClick(id)}
+        onPointerDown={handleControlPointerDown(id)}
         onPointerOver={handlePointerOver(id)}
         onPointerOut={handlePointerOut}
       >
@@ -654,6 +661,7 @@ const ControllerMeshGroup: React.FC<ControllerSceneProps> = ({
         ref={ref}
         position={[part.pivot.x, part.pivot.y, part.pivot.z]}
         onClick={handleControlClick(id)}
+        onPointerDown={handleControlPointerDown(id)}
         onPointerOver={handlePointerOver(id)}
         onPointerOut={handlePointerOut}
       >
@@ -680,6 +688,7 @@ const ControllerMeshGroup: React.FC<ControllerSceneProps> = ({
         ref={ref}
         position={[patch.pivot.x, patch.pivot.y, patch.pivot.z]}
         onClick={handleControlClick(id)}
+        onPointerDown={handleControlPointerDown(id)}
         onPointerOver={handlePointerOver(id)}
         onPointerOut={handlePointerOut}
       >
